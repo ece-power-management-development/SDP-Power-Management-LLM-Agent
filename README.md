@@ -33,7 +33,7 @@ See the detailed [goals and objectives](docs/GOALS_AND_OBJECTIVES.md) for accept
 
 ## Architecture
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
     RTU["RTU / PMU / GridDyn telemetry"] --> ONT["Ontology and quality checks"]
     PI["Raspberry Pi RTU simulator"] --> RTU
@@ -41,7 +41,7 @@ flowchart TD
     SCREEN --> REVIEW["Evidence and review gate"]
     AGENT["Optional local AI agent"] --> REVIEW
     REVIEW --> UI["Operator UI, CLI, and reports"]
-\`\`\`
+```
 
 The system is intentionally separated into boundaries:
 
@@ -83,30 +83,30 @@ The current source validation snapshot is 66 passing tests plus Python compilati
 
 From the repository root:
 
-\`\`\`bash
+```bash
 python power_management_compiler.py --demo --no-services
-\`\`\`
+```
 
 ### Development dashboard
 
-\`\`\`bash
+```bash
 python power_management_compiler.py
-\`\`\`
+```
 
 On Windows, the project launcher opens the native dashboard window. On other platforms, the development path uses the local browser view.
 
 ### Terminal workflow
 
-\`\`\`bash
+```bash
 python power_management_compiler.py --cli --demo --no-services
-\`\`\`
+```
 
 ### Test and compliance checks
 
-\`\`\`bash
+```bash
 python -m unittest discover -s GridDyn_Interface_Agent_Ollama/tests -p "test_*.py"
 compliance/run_compliance_checks.sh
-\`\`\`
+```
 
 The compliance profile is an engineering baseline. It is not a claim of MISRA, CERT, AUTOSAR, JSF AV, SPARK, or any other formal certification.
 
@@ -114,21 +114,21 @@ The compliance profile is an engineering baseline. It is not a claim of MISRA, C
 
 The Windows package produces two executables:
 
-- \`GridDynPowerManagement.exe\`: primary launcher; checks updates, then launches the application.
-- \`GridDynSetup.exe\`: setup launcher; stages the bundle, checks prerequisites and updates, then launches the primary launcher by default.
+- `GridDynPowerManagement.exe`: primary launcher; checks updates, then launches the application.
+- `GridDynSetup.exe`: setup launcher; stages the bundle, checks prerequisites and updates, then launches the primary launcher by default.
 
 Build on Windows with Python 3.12 and Zig installed or available through the build wrapper:
 
-\`\`\`powershell
-powershell -ExecutionPolicy Bypass \`
-  -File .\packaging\build_windows_installer.ps1 \`
-  -InstallPrerequisites \`
+```powershell
+powershell -ExecutionPolicy Bypass `
+  -File .\packaging\build_windows_installer.ps1 `
+  -InstallPrerequisites `
   -RefreshDesktopDeps
-\`\`\`
+```
 
-The output files are written to \`dist\\\`. Use \`--no-launch\` with the setup executable to install without opening the application. The native Windows icon is sourced from \`packaging/assets/griddyn_launcher.png\`, converted to \`packaging/assets/griddyn_launcher.ico\`, and linked through \`packaging/griddyn_launcher.rc\`.
+The output files are written to `dist\`. Use `--no-launch` with the setup executable to install without opening the application. The native Windows icon is sourced from `packaging/assets/griddyn_launcher.png`, converted to `packaging/assets/griddyn_launcher.ico`, and linked through `packaging/griddyn_launcher.rc`.
 
-Both entry points support a read-only update check. Configure \`GRIDDYN_UPDATE_MANIFEST_URL\` or pass \`-UpdateManifestUrl\` to the build wrapper. The update service validates HTTPS, versions, URLs, and optional SHA-256 metadata but does not replace binaries automatically.
+Both entry points support a read-only update check. Configure `GRIDDYN_UPDATE_MANIFEST_URL` or pass `-UpdateManifestUrl` to the build wrapper. The update service validates HTTPS, versions, URLs, and optional SHA-256 metadata but does not replace binaries automatically.
 
 The full packaging procedure is documented in [packaging/README.md](packaging/README.md).
 
@@ -136,13 +136,13 @@ The full packaging procedure is documented in [packaging/README.md](packaging/RE
 
 The Pi runs only the RTU simulator. It subscribes to GridDyn telemetry over HELICS, applies the configured point map, republishes canonical RTU values, and reports telemetry quality to the gateway.
 
-\`\`\`bash
+```bash
 python3.13 -m venv ~/gridrtu-venv
 source ~/gridrtu-venv/bin/activate
 python -m pip install -r GridDyn_Interface_Agent_Ollama/requirements-helics.txt
-python GridDyn_Interface_Agent_Ollama/rtu_simulator.py \`
+python GridDyn_Interface_Agent_Ollama/rtu_simulator.py `
   --config GridDyn_Interface_Agent_Ollama/rtu_simulator_config.json
-\`\`\`
+```
 
 Physical GPIO or electrical I/O requires appropriately rated, isolated interface hardware. The simulator must not be connected directly to grid voltage or protection equipment.
 
@@ -150,13 +150,13 @@ Physical GPIO or electrical I/O requires appropriately rated, isolated interface
 
 | Path | Purpose |
 | --- | --- |
-| \`power_management_compiler.py\` | Project-root launcher for the dashboard and compiler. |
-| \`GridDyn_Interface_Agent_Ollama/\` | Dashboard, deterministic compiler, ontology, gateway, agent contract, RTU simulator, and tests. |
-| \`packaging/\` | Windows launcher, setup bootstrapper, runtime bundling, update checks, and icon resources. |
-| \`compliance/\` | Project-owned secure/high-integrity baseline checks and machine-readable obligations. |
-| \`Information/\` | Project background and dependency notes. |
-| \`docs/\` | Goals, architecture, roadmap, and GitHub-facing project documentation. |
-| \`GridDyn-main/\`, \`HELICS-main/\`, \`ollama-main/\` | Vendored upstream source trees; do not modify as part of project-owned boundary work. |
+| `power_management_compiler.py` | Project-root launcher for the dashboard and compiler. |
+| `GridDyn_Interface_Agent_Ollama/` | Dashboard, deterministic compiler, ontology, gateway, agent contract, RTU simulator, and tests. |
+| `packaging/` | Windows launcher, setup bootstrapper, runtime bundling, update checks, and icon resources. |
+| `compliance/` | Project-owned secure/high-integrity baseline checks and machine-readable obligations. |
+| `Information/` | Project background and dependency notes. |
+| `docs/` | Goals, architecture, roadmap, and GitHub-facing project documentation. |
+| `GridDyn-main/`, `HELICS-main/`, `ollama-main/` | Vendored upstream source trees; do not modify as part of project-owned boundary work. |
 
 ## Safety and scope boundaries
 
@@ -164,7 +164,7 @@ Physical GPIO or electrical I/O requires appropriately rated, isolated interface
 - Suggestions are approval-required previews, not commands.
 - Synthetic/demo data is labeled and must not be presented as live utility telemetry.
 - Missing, stale, invalid, conflicting, or held telemetry remains visible to the operator.
-- The native GridDyn runtime, PyHELICS, and model files remain optional external components. \`GridDynSetup.exe\` carries a pinned Ollama Windows runtime installer, but the runtime is installed only when the operator selects an \`agent\` or \`full\` setup profile.
+- The native GridDyn runtime, PyHELICS, and model files remain optional external components. `GridDynSetup.exe` carries a pinned Ollama Windows runtime installer, but the runtime is installed only when the operator selects an `agent` or `full` setup profile.
 - The project does not claim production reliability, automatic failure probabilities, formal safety certification, or compliance certification.
 
 ## Roadmap
